@@ -138,7 +138,7 @@
           (resume ? '<button class="btn btn-ghost" data-act="restart">Start over</button>' : "") + '</div>' +
           '<p class="fine">Built on neuroscience and performance research.</p>' +
         '</div>' +
-        '<div class="hero-photo stage"><img src="stage.jpg?v=1" alt="Rola Diab on stage presenting The Conviction Code" width="1000" height="667"></div>' +
+        '<div class="hero-photo stage"><video class="hero-video" src="https://businessmanifesting.com/video/business-manifesting-promo.mp4" poster="https://businessmanifesting.com/video/business-manifesting-promo-poster.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Rola explains Business Manifesting"></video></div>' +
       '</div></section>' +
 
       '<section class="band"><div class="wrap narrow">' +
@@ -161,7 +161,6 @@
 
       '<section class="band"><div class="wrap narrow about">' +
         '<h2>Hi, I\'m Rola.</h2>' +
-        '<video class="about-video" src="https://businessmanifesting.com/video/business-manifesting-promo.mp4" poster="https://businessmanifesting.com/video/business-manifesting-promo-poster.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Rola explains Business Manifesting"></video>' +
         '<p>I\'ve spent my career studying what makes success inevitable. The gap between where you are and where you want to be isn\'t strategy. It\'s conviction. I built The Conviction Code™ on that premise, blending neuroscience and behavioral psychology into a system I teach to executives at KPMG, Bloomberg, and government leaders, on stages including Mindvalley University.</p>' +
         '<p>Before that, I ran a $100M brand as its president, so I know what performance under pressure actually demands.</p>' +
       '</div></section>' +

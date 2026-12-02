@@ -324,4 +324,5 @@ h1, h2, .result-hero h1 { letter-spacing: -0.01em; }
 @media (max-width: 420px) { .hero .eyebrow { font-size: .66rem; letter-spacing: .12em; padding: 6px 12px; } }
 
 /* Business Manifesting video in the "Hi, I'm Rola" section */
+.hero-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; background: #0d2748; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
 .about-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 8px 0 24px; border-radius: 18px; background: #0d2748; box-shadow: 0 12px 40px rgba(18,51,92,.18); }
