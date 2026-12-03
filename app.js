@@ -138,7 +138,7 @@
           (resume ? '<button class="btn btn-ghost" data-act="restart">Start over</button>' : "") + '</div>' +
           '<p class="fine">Built on neuroscience and performance research.</p>' +
         '</div>' +
-        '<div class="hero-photo stage"><img src="stage.jpg?v=1" alt="Rola Diab on stage presenting The Conviction Code" width="1000" height="667"></div>' +
+        '<div class="hero-photo stage"><video class="hero-video" src="https://businessmanifesting.com/video/business-manifesting-promo.mp4" poster="https://businessmanifesting.com/video/business-manifesting-promo-poster.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Rola explains Business Manifesting"></video></div>' +
       '</div></section>' +
 
       '<section class="band"><div class="wrap narrow">' +
