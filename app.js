@@ -44,7 +44,7 @@
       .sort(function (a, b) { return points[a] - points[b] || a - b; });
     return { overall: overall, pct: pct, tier: tier, blocks: order.slice(0, 3) };
   }
-  window.__quizInternals = { QUESTIONS: QUESTIONS, itemPoints: itemPoints, pillarPoints: pillarPoints, summarize: summarize };
+  window.__quizInternals = { QUESTIONS: QUESTIONS, itemPoints: itemPoints, pillarPoints: pillarPoints, summarize: summarize, emailTypo: emailTypo };
 
   // ---------- State ----------
   function load() {
@@ -97,6 +97,28 @@
   }
 
   // ---------- Helpers ----------
+  // Catches common domain typos (gmail.comm, gmial.com, hotmail.co) before the address reaches GHL,
+  // where a bad address means the person never gets their emails. Returns the fixed email or null.
+  var EMAIL_DOMAINS = ["gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "live.com", "aol.com", "protonmail.com", "me.com", "mac.com", "msn.com", "gmx.com", "ymail.com", "yahoo.co.uk", "hotmail.co.uk"];
+  function editDistance(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) d[i] = [i];
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  function emailTypo(email) {
+    var at = email.lastIndexOf("@");
+    if (at < 1) return null;
+    var dom = email.slice(at + 1);
+    if (EMAIL_DOMAINS.indexOf(dom) >= 0) return null;
+    var best = null, bestD = 3;
+    EMAIL_DOMAINS.forEach(function (c) { var dd = editDistance(dom, c); if (dd < bestD) { bestD = dd; best = c; } });
+    // Short domains (me.com, gmx.com) only match on a 1-letter slip, so real domains are left alone.
+    if (best && bestD <= (dom.length <= 8 ? 1 : 2)) return email.slice(0, at + 1) + best;
+    return null;
+  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -491,6 +513,11 @@
     if (!g.first_name) return renderGate("Please enter your first name.");
     if (!g.last_name) return renderGate("Please enter your last name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)) return renderGate("Please enter a valid email.");
+    var fixed = emailTypo(g.email);
+    if (fixed && state.typoChecked !== g.email) {
+      state.typoChecked = g.email; g.email = fixed; save();
+      return renderGate("Did you mean " + fixed + "? We've corrected it. Check it, then tap Start.");
+    }
     if (!g.consent) return renderGate("Please tick the box so we can send your results.");
     g.done = true;
     if (state.listed !== g.email) { addToList(g); state.listed = g.email; save(); }
