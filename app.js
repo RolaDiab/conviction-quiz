@@ -308,7 +308,7 @@
       : "";
     var cta = function (headline) {
       return '<div class="cta-box"><h3>' + headline + '</h3>' +
-        '<p>Apply for a private 45-minute Discovery Call with Rola. Together we find what\'s holding back your results and clear the path to your next level.</p>' +
+        '<p>Apply for a private 30-minute Discovery Call with Rola. Together we find what\'s holding back your results and clear the path to your next level.</p>' +
         '<a class="btn btn-gold" href="' + applyUrl + '">Apply for a Discovery Call</a></div>';
     };
 
