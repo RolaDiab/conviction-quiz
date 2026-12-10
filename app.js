@@ -44,7 +44,7 @@
       .sort(function (a, b) { return points[a] - points[b] || a - b; });
     return { overall: overall, pct: pct, tier: tier, blocks: order.slice(0, 3) };
   }
-  window.__quizInternals = { QUESTIONS: QUESTIONS, itemPoints: itemPoints, pillarPoints: pillarPoints, summarize: summarize, emailTypo: emailTypo };
+  window.__quizInternals = { QUESTIONS: QUESTIONS, itemPoints: itemPoints, pillarPoints: pillarPoints, summarize: summarize, emailTypo: emailTypo, validPhone: validPhone };
 
   // ---------- State ----------
   function load() {
@@ -108,6 +108,13 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   }
+  // A loose check: 7 to 15 digits, with an optional leading + and common separators.
+  function validPhone(phone) {
+    if (!phone || !/^\+?[\d\s().-]+$/.test(phone)) return false;
+    var digits = phone.replace(/\D/g, "").length;
+    return digits >= 7 && digits <= 15;
+  }
+
   function emailTypo(email) {
     var at = email.lastIndexOf("@");
     if (at < 1) return null;
@@ -264,7 +271,9 @@
           '<label>First name<input name="first_name" autocomplete="given-name" maxlength="60" required value="' + esc(g.first_name || "") + '"></label>' +
           '<label>Last name<input name="last_name" autocomplete="family-name" maxlength="60" required value="' + esc(g.last_name || "") + '"></label>' +
           '<label>Email<input name="email" type="email" autocomplete="email" maxlength="255" required value="' + esc(g.email || "") + '"></label>' +
+          '<label>Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" required placeholder="+1 555 000 0000" value="' + esc(g.phone || "") + '"></label>' +
           '<label class="consent"><input name="consent" type="checkbox"' + (g.consent ? " checked" : "") + '> Send me my results and occasional insights from Rola. Unsubscribe anytime. <a href="https://roladiab.com/privacy" target="_blank" rel="noopener">Privacy policy</a>.</label>' +
+          '<label class="consent"><input name="sms_consent" type="checkbox"' + (g.sms_consent ? " checked" : "") + '> Optional: text me reminders about calls and events I book with Rola Diab. Message frequency varies. Msg and data rates may apply. Reply STOP to opt out, HELP for help.</label>' +
           (error ? '<p class="err">' + esc(error) + '</p>' : "") +
           '<button class="btn btn-gold wide" type="submit">Start the Assessment</button>' +
         '</form>' +
@@ -392,13 +401,14 @@
     };
     jobs.push(sendEmail("quiz-results", g.email, emailData));
     jobs.push(sendEmail("quiz-lead-notification", null, Object.assign({}, emailData, {
-      firstName: g.first_name + " " + g.last_name, email: g.email, role: (state.profile.role || "") + (state.profile.urgency ? " | Wants to change: " + state.profile.urgency : ""),
+      firstName: g.first_name + " " + g.last_name, email: g.email, phone: g.phone || "", role: (state.profile.role || "") + (state.profile.urgency ? " | Wants to change: " + state.profile.urgency : ""),
       utmSource: sourceLabel(), utmMedium: utm.utm_medium, utmCampaign: utm.utm_campaign
     })));
 
     if (Q.GHL_WEBHOOK_URL) {
       var payload = {
         first_name: g.first_name, last_name: g.last_name, email: g.email,
+        phone: g.phone || "", sms_consent: g.sms_consent ? "yes" : "no",
         overall_score: s.overall, tier: s.tier,
         top_block_1: cap(Q.PILLARS[s.blocks[0]]), top_block_2: cap(Q.PILLARS[s.blocks[1]]), top_block_3: cap(Q.PILLARS[s.blocks[2]]),
         role: state.profile.role || "", urgency: state.profile.urgency || "", referrer: state.ref || "",
@@ -426,7 +436,7 @@
       if (r) { renderResult(r.name, r.points); scrollTop(); return; }
     }
     if (state.step < 0) renderLanding();
-    else if (!state.gate || !state.gate.done || !state.gate.last_name) renderGate();
+    else if (!state.gate || !state.gate.done || !state.gate.last_name || !state.gate.phone) renderGate();
     else if (state.step < TOTAL_STEPS) renderQuestion();
     else finish();
     scrollTop();
@@ -505,7 +515,9 @@
       first_name: f.first_name.value.trim().slice(0, 60),
       last_name: f.last_name.value.trim().slice(0, 60),
       email: f.email.value.trim().toLowerCase().slice(0, 255),
-      consent: f.consent.checked
+      phone: f.phone.value.trim().slice(0, 30),
+      consent: f.consent.checked,
+      sms_consent: f.sms_consent.checked
     };
     state.gate = g;
     state.profile = state.profile || {};
@@ -513,6 +525,7 @@
     if (!g.first_name) return renderGate("Please enter your first name.");
     if (!g.last_name) return renderGate("Please enter your last name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)) return renderGate("Please enter a valid email.");
+    if (!validPhone(g.phone)) return renderGate("Please enter your mobile number, with your country code.");
     var fixed = emailTypo(g.email);
     if (fixed && state.typoChecked !== g.email) {
       state.typoChecked = g.email; g.email = fixed; save();
@@ -545,7 +558,7 @@
     track("quiz_complete");
     sendLead(g, points, code).then(function () {
       finishing = false;
-      state = { step: -1, answers: [], profile: { role: state.profile.role }, gate: { first_name: g.first_name, last_name: g.last_name, email: g.email, consent: g.consent }, listed: state.listed, src: state.src, ref: state.ref };
+      state = { step: -1, answers: [], profile: { role: state.profile.role }, gate: { first_name: g.first_name, last_name: g.last_name, email: g.email, phone: g.phone, consent: g.consent, sms_consent: g.sms_consent }, listed: state.listed, src: state.src, ref: state.ref };
       save();
       justFinished = true;
       location.hash = "r=" + code;
