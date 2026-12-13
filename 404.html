@@ -14,7 +14,7 @@
     (function () {
       var p = location.pathname.toLowerCase().replace(/\/+$/, "");
       var known = ["/apply", "/ig", "/li", "/tt", "/yt"];
-      location.replace("https://roladiab.com/quiz" + (known.indexOf(p) > -1 ? p + "/" : "/") + location.search + location.hash);
+      location.replace("https://roladiab.com/quiz" + (known.indexOf(p) > -1 ? p + "/" : "/") + (location.search || "?utm_source=convictioncode") + location.hash);
     })();
   </script>
   <noscript><meta http-equiv="refresh" content="0; url=https://roladiab.com/quiz/"></noscript>
